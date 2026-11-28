@@ -187,7 +187,7 @@ function hintHTML(h, label){ if(!h || P.s.hm==='off') return ''; const py=toPy(h
 function pyBox(o){ if(!o || !o.py) return ''; return '<div class="card pybox'+(o.nocn?' nocn':'')+'">'+(o.nocn?'<div class="nocn-tag">❗ 中文沒有這個音，要特別練習</div>':'')+
   '<div><b>🅿️ 拼音對照：</b>'+esc(o.py)+'</div><div><b>👄 嘴型：</b>'+esc(o.mouth)+'</div><div class="warn"><b>⚠️ 小心這裡：</b>'+esc(o.err)+'</div></div>'; }
 function speakBtns(text, cls){ return '<div class="sbtns '+(cls||'')+'"><button class="btn sound" data-say="'+esc(text)+'">🔊 聽</button><button class="btn sound slow" data-say="'+esc(text)+'" data-rate="0.55">🐢 慢慢聽</button></div>'; }
-app.addEventListener('click', e => { const cp=e.target.closest('[data-chplay]'); if(cp){ e.preventDefault(); unlock(); acx(); playChant(+cp.dataset.chplay, cp.closest('.chant2')); return; } if(e.target.closest('[data-chstop2]')){ stopSpeak(); app.querySelectorAll('.ck.on').forEach(x=>x.classList.remove('on')); return; } const tb=e.target.closest('[data-tsay]'); if(tb){ e.preventDefault(); speakT(tb.dataset.tsay, !!tb.dataset.tslow); return; } const b=e.target.closest('[data-say]'); if(b){ e.preventDefault(); speak(b.dataset.say, {rate: b.dataset.rate?parseFloat(b.dataset.rate):undefined}); } });
+app.addEventListener('click', e => { const bka=e.target.closest('a[href="#/blocks"]'); if(bka){ unlock(); acx(); } const cp=e.target.closest('[data-chplay]'); if(cp){ e.preventDefault(); unlock(); acx(); playChant(+cp.dataset.chplay, cp.closest('.chant2')); return; } if(e.target.closest('[data-chstop2]')){ stopSpeak(); app.querySelectorAll('.ck.on').forEach(x=>x.classList.remove('on')); return; } const tb=e.target.closest('[data-tsay]'); if(tb){ e.preventDefault(); speakT(tb.dataset.tsay, !!tb.dataset.tslow); return; } const b=e.target.closest('[data-say]'); if(b){ e.preventDefault(); speak(b.dataset.say, {rate: b.dataset.rate?parseFloat(b.dataset.rate):undefined}); } });
 
 /* ---------- 路由 ---------- */
 function route(){ const h=(location.hash||'#/home').slice(2).split('/'); return {v:h[0]||'home', a:h[1]}; }
@@ -203,6 +203,7 @@ function render(){ const r=route();
   if(r.v==='review') return startReview(r.a==='free');
   if(r.v==='checkin') return startCheckin();
   if(r.v==='blend') return (r.a!=null && r.a!=='') ? startBlend(r.a) : viewCourse();
+  if(r.v==='blocks') return viewBlocks();
   ({home:viewHome, course:viewCourse, settings:viewSettings}[r.v]||viewHome)(r.a); }
 
 /* ---------- 首頁 ---------- */
@@ -222,9 +223,11 @@ function viewHome(){
   <p class="lead">${nn?'今天小美要「'+esc(D.story[chapOf(nn)].t)+'」'+D.story[chapOf(nn)].icon+'，一起去吧！':'小美的故事都走完了 🎉'}</p>
   <p class="small">${P.streak?'🔥 已經連續學習 <b>'+P.streak+'</b> 天':'🌱 今天是第一天，一起加油喔！'}</p>
   <button class="btn primary huge mainbtn" id="goToday">${btn}</button>
+  <button class="btn soft huge blockbtn" id="goBlocks">🧱 看懂怎麼拼、怎麼讀</button>
   <div class="card today"><h3>今天的學習</h3>${rows}
   </div>${miniMap()}`);
   document.getElementById('goToday').onclick = () => { unlock(); acx(); if(todo) flowNext(); else if(nn){ FLOW=false; goNode(nn); } else go('review/free'); };
+  document.getElementById('goBlocks').onclick = () => { unlock(); acx(); go('blocks'); };
 }
 let FLOW=false;
 /* 每天的流程：複習 → 一課新課 → 打卡 → 今天完成 */
@@ -305,11 +308,11 @@ function ckDone(){
 /* ---------- 課程：一條路線 ---------- */
 function viewCourse(){
   const ps=path(), nn=nextNode(), cur=nn?chapOf(nn):D.story.length-1;
-  page('course', `<h1>🗺️ 小美的故事地圖</h1><p class="lead">跟著小美，一章一章往前走 😊</p>${(()=>{ const us=ps.filter(n=>n.U), d=us.filter(nodeDone).length; return `<a class="ucta" href="#/under"><span>🧠</span><b>怎麼看懂英文</b><small>${d} / ${us.length} 課・學會拆開一句英文</small></a><a class="ucta tool" href="#/splitter"><span>🔧</span><b>拆句子小工具</b><small>選一句，看它怎麼拆</small></a>`; })()}<div class="map">${D.story.map((ch,c)=>{
+  page('course', `<h1>🗺️ 小美的故事地圖</h1><p class="lead">跟著小美，一章一章往前走 😊</p>${(()=>{ const us=ps.filter(n=>n.U), d=us.filter(nodeDone).length; return `<a class="ucta blocks" href="#/blocks"><span>🧱</span><b>拼字積木</b><small>看字母怎麼連成一個字、怎麼讀</small></a><a class="ucta" href="#/under"><span>🧠</span><b>怎麼看懂英文</b><small>${d} / ${us.length} 課・學會拆開一句英文</small></a><a class="ucta tool" href="#/splitter"><span>🔧</span><b>拆句子小工具</b><small>選一句，看它怎麼拆</small></a>`; })()}<div class="map">${D.story.map((ch,c)=>{
     const ns=ps.filter(n=>chapOf(n)===c), d=ns.filter(nodeDone).length, st=(d===ns.length)?'ok':c===cur?'cur':'';
     return `<details class="stop ${st} ${c%2?'r':'l'}" ${c===cur?'open':''}><summary><span class="pin">${ch.icon}${c===cur?'<em class="me">👧</em>':''}</span><span class="st-t"><b>第 ${c+1} 章・${esc(ch.t)}</b><small>${d} / ${ns.length} 課</small><i class="mbar"><i style="width:${Math.round(d/ns.length*100)}%"></i></i></span></summary>
     ${ns.map(n=>{ const ok=nodeDone(n), sec=SECS.find(x=>x[0]===n.sec); return `<a class="lrow ${ok?'ok':''} ${n===nn?'nextup':''}" href="#/${nodeHref(n)}"><span class="ln">${ok?'✅':n.i+1}</span><span class="lt">${sec[2]} ${esc(n.title)}</span>${n===nn?'<em>下一課</em>':''}</a>`; }).join('')}</details>`; }).join('')}</div>`);
-  const c=app.querySelector('.lrow.nextup'); if(c) setTimeout(()=>c.scrollIntoView({block:'center'}),60);
+  const c=app.querySelector('.lrow.nextup'); if(c) setTimeout(()=>c.scrollIntoView({block:'nearest'}),60);
 }
 
 /* ---------- 課程進行 ---------- */
@@ -735,7 +738,7 @@ function b64buf(b){ const s=atob(b), u=new Uint8Array(s.length); for(let i=0;i<s
 function loadPh(k){ if(BUF[k]) return BUF[k]; const ac=acx(); if(!ac) return Promise.resolve(null);
   const src = (window.SND_B64 && window.SND_B64[k]) ? Promise.resolve(b64buf(window.SND_B64[k])) : fetch('snd/'+k+'.mp3').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); });
   BUF[k]=src.then(b=>new Promise((res,rej)=>{ const p=ac.decodeAudioData(b,res,rej); if(p&&p.catch) p.catch(rej); })).catch(()=>null); return BUF[k]; }
-const PHFB={a:'at',ah:'ah',e:'eh',i:'it',o:'ah',u:'uh',s:'sss',m:'mmm',n:'nnn',l:'lll',f:'fff',v:'vvv',z:'zzz',r:'rrr',h:'ha',w:'wuh',y:'yuh',x:'ks',q:'kw',j:'juh',c:'kuh',k:'kuh',b:'buh',p:'puh',t:'tuh',d:'duh',g:'guh'};
+const PHFB={a:'at',ah:'ah',e:'eh',i:'it',o:'ah',u:'uh',s:'sss',m:'mmm',n:'nnn',l:'lll',f:'fff',v:'vvv',z:'zzz',r:'rrr',h:'ha',w:'wuh',y:'yuh',x:'ks',q:'kw',j:'juh',c:'kuh',k:'kuh',b:'buh',p:'puh',t:'tuh',d:'duh',g:'guh',sh:'shh',ch:'ch',ee:'eee',oo:'ooo'};
 const wait = ms => new Promise(r=>setTimeout(r,ms));
 let BT=0; /* 拼讀播放的序號，換畫面就作廢 */
 function playPh(k, overlap){ return loadPh(k).then(b=>new Promise(res=>{
@@ -1020,6 +1023,170 @@ function bQuiz(it){ const others=shuffle(B.S.items.filter(x=>x!==it)).slice(0,2)
     else { sfx('no'); miss++; b.classList.add('soft-miss'); b.disabled=true; fb.innerHTML=tbub(miss>1?'按 💡 提示喔，我們一個一個聽':'差一點點耶，我們再來一次喔 😊'); speakT(miss>1?'按提示喔，我們一個一個聽':'差一點點耶，我們再來一次喔'); } });
 }
 
+
+/* ---------- 🧱 拼字積木：看字母怎麼連成一個字、怎麼讀 ---------- */
+let BKT=0;
+const BK = () => D.blocks||[];
+const DIG = {sh:1, ch:1, ee:1, oo:1};
+function viewBlocks(){ BKT++; stopSpeak(); blocksIntro(); }
+function blocksIntro(){
+  const n=BK().length, next=Math.min(P.bkI||0, n);
+  const mid=next>0 && next<n, done=n>0 && next>=n;
+  const b1='一個字母就是一個音。從左到右唸，再唸快黏起來，就是一個字。';
+  const goBtn=mid?`<button class="btn primary huge wide" id="pkgo">從第 ${next+1} 個繼續 ▶</button><button class="btn soft wide" id="pkfresh">從頭開始</button>`:
+        done?`<button class="btn primary huge wide" id="pkgo">再練一次 ▶</button>`:
+        `<button class="btn primary huge wide" id="pkgo">開始看 ▶</button>`;
+  app.innerHTML=`<main class="page run"><div class="runtop"><button class="x" id="quit" aria-label="離開">✕</button><div class="bar"><i style="width:0"></i></div></div>
+    <div class="center intro pk-intro">
+      <div class="emoji-mid">🧱</div>
+      <h1>拼字積木</h1>
+      <p class="lead"><b>一個字母 ＝ 一個音</b><br>從左到右唸，再唸快黏起來<br>＝ 一個字</p>
+      <div class="card rule pk-demo">
+        <p>📌 你會的拼音：</p>
+        <div class="pk-eq"><span class="pk-mini">m</span><i>＋</i><span class="pk-mini c1">a</span><i>＝</i><b>ma</b><em>媽</em></div>
+        <p>英文也一樣，常常再多接一個音：</p>
+        <div class="pk-eq"><span class="pk-mini">h</span><i>＋</i><span class="pk-mini c1">o</span><i>＋</i><span class="pk-mini c2">t</span><i>＝</i><b>hot</b><em>熱</em></div>
+      </div>
+    </div>
+    <div class="actions pk-act">${goBtn}</div></main>`;
+  window.scrollTo(0,0);
+  document.getElementById('quit').onclick=()=>{ BKT++; stopSpeak(); go('home'); };
+  const start=from=>{ unlock(); acx(); P.bkI=from; save(); showBrick(from,{auto:true}); };
+  document.getElementById('pkgo').onclick=()=>start(done?0:next);
+  const fr=document.getElementById('pkfresh'); if(fr) fr.onclick=()=>start(0);
+  autoT([b1]);
+}
+function showBrick(i, opt){
+  opt=opt||{};
+  const items=BK(), it=items[i];
+  if(!it) return blocksDone();
+  BKT++; stopSpeak();
+  const parts=it.parts, n=items.length, pct=n<=1?100:Math.round(i/(n-1)*100);
+  const tiles=parts.map((p,k)=>{
+    const di=DIG[p]?' di':'';
+    return `<div class="pk-tile c${k%4}${di}" data-k="${k}"><b>${esc(p)}</b><small>${esc((D.blockHint||{})[p]||p)}</small></div>`;
+  }).join('');
+  app.innerHTML=`<main class="page run"><div class="runtop"><button class="x" id="quit" aria-label="離開">✕</button><div class="bar"><i style="width:${pct}%"></i></div><span class="pk-n">${i+1} / ${n}</span></div>
+    <div id="pkt">${tbub('一塊一塊聽喔')}</div>
+    <div class="pk-stage">
+      <div class="pk-tiles" id="pktiles">${tiles}</div>
+      <div class="pk-word" id="pkword">${esc(it.w)}</div>
+      <div class="pk-lab" id="pklab"></div>
+    </div>
+    <div id="pkmean"></div>
+    <div class="actions pk-act" id="pkact">
+      <button class="btn primary huge wide" id="pkplay">▶ 看它怎麼拼、怎麼讀</button>
+    </div></main>`;
+  window.scrollTo(0,0);
+  document.getElementById('quit').onclick=()=>{ BKT++; stopSpeak(); go('home'); };
+  document.getElementById('pkplay').onclick=()=>{ unlock(); acx(); playBrick(i,{}); };
+  if(opt.auto){ unlock(); acx(); playBrick(i, opt); }
+}
+function setPkBub(t, cls){
+  const mean=document.getElementById('pkmean');
+  if(mean && mean.innerHTML){
+    const top=document.getElementById('pkt'); if(top) top.innerHTML='';
+    let el=document.getElementById('pkt2');
+    if(!el){ el=document.createElement('div'); el.id='pkt2'; mean.appendChild(el); }
+    el.innerHTML=tbub(t, cls||'');
+    return;
+  }
+  const el=document.getElementById('pkt'); if(el) el.innerHTML=tbub(t, cls||'');
+}
+function bkSay(text, slow){ setPkBub(text); return capP(k=>speakT(text, !!slow, k), 2000+String(text).length*350); }
+function playBtns(i, items){
+  const last=i>=items.length-1, act=document.getElementById('pkact');
+  if(!act) return;
+  act.innerHTML=`<button class="btn soft" id="pkagain">🔁 再聽一次</button>
+    <button class="btn soft" id="pkslow">🐢 慢一點</button>
+    <button class="btn soft" id="pksay">🎤 換我唸</button>
+    <button class="btn primary" id="pknext">${last?'完成了 ▶':'下一個 ▶'}</button>`;
+  document.getElementById('pkagain').onclick=()=>{ unlock(); acx(); playBrick(i,{}); };
+  document.getElementById('pkslow').onclick=()=>{ unlock(); acx(); playBrick(i,{slow:1}); };
+  document.getElementById('pksay').onclick=()=>brickSay(i);
+  document.getElementById('pknext').onclick=()=>{ unlock(); acx(); P.bkI=i+1; save(); if(last) blocksDone(true); else showBrick(i+1,{auto:true}); };
+}
+function brickSay(i){
+  const it=BK()[i]; BKT++; stopSpeak();
+  const t='換你囉！請大聲唸三次：'+it.w;
+  setPkBub(t,'happy');
+  document.getElementById('pkact').innerHTML=`<div class="card pk-sayme center wide"><div class="emoji-mid">🎤</div><p class="lead">請大聲唸 3 次</p><div class="en-big">${esc(it.w)}</div><div class="zh big">${esc(it.zh)}</div></div>
+    <button class="btn primary huge wide" id="pkok">我唸好了</button>`;
+  speakT(t);
+  document.getElementById('pkok').onclick=()=>{ const m='好棒！再聽一次，或看下一個字喔'; setPkBub(m,'happy'); speakT(m); playBtns(i, BK()); };
+}
+async function playBrick(i, opt){
+  const items=BK(), it=items[i]; if(!it) return;
+  const my=++BKT; stopSpeak();
+  const slow=!!(opt&&opt.slow), parts=it.parts;
+  const tiles=()=>[...document.querySelectorAll('.pk-tile')];
+  const alive=()=>my===BKT;
+  const lit=k=>tiles().forEach((t,q)=>t.classList.toggle('lit', k===q));
+  const lab=s=>{ const el=document.getElementById('pklab'); if(el) el.textContent=s; };
+  const gap=cls=>{ const ts=document.getElementById('pktiles'); if(ts) ts.className='pk-tiles'+(cls?(' '+cls):''); };
+  const ts0=document.getElementById('pktiles'), wr0=document.getElementById('pkword'), mn=document.getElementById('pkmean'), ac=document.getElementById('pkact');
+  if(ts0){ ts0.className='pk-tiles'; tiles().forEach(t=>t.classList.remove('lit')); }
+  if(wr0) wr0.classList.remove('on');
+  if(mn) mn.innerHTML='';
+  lab('');
+  if(ac) ac.innerHTML='<p class="small center wide">聽完再繼續喔 👂</p>';
+  const gap1=slow?900:520, gap2=slow?800:380;
+  unlock(); acx();
+  await bkSay(slow?'我們再慢一點聽喔':'一塊一塊聽喔', slow);
+  if(!alive()) return;
+  for(let k=0;k<parts.length;k++){ if(!alive()) return; lit(k); await playPh(parts[k]); await wait(gap1); }
+  if(!alive()) return;
+  lit(-1); lab('🐢 慢慢連起來'); gap('closer');
+  await bkSay('現在慢慢連起來，像拼音一樣', slow);
+  if(!alive()) return;
+  for(let k=0;k<parts.length;k++){ if(!alive()) return; lit(k); await playPh(parts[k]); await wait(gap2); }
+  if(!alive()) return;
+  if(!slow){
+    lab('🐇 快一點，黏在一起'); gap('tight');
+    await bkSay('再快一點，黏在一起');
+    if(!alive()) return;
+    for(let k=0;k<parts.length;k++){ if(!alive()) return; lit(k); await playPh(parts[k], 0.72); }
+  } else {
+    lab('🐢 再連一次'); gap('tight'); await wait(280);
+    for(let k=0;k<parts.length;k++){ if(!alive()) return; lit(k); await playPh(parts[k]); await wait(500); }
+  }
+  if(!alive()) return;
+  lit(-1);
+  const ts=document.getElementById('pktiles'), wr=document.getElementById('pkword');
+  if(ts) ts.classList.add('merge');
+  if(wr) wr.classList.add('on');
+  lab('🗣️ 整個字');
+  await wait(350); if(!alive()) return;
+  await spP(it.w, {rate:slow?0.5:0.7}); if(!alive()) return;
+  await wait(220); if(!alive()) return;
+  await spP(it.w, {rate:slow?0.65:undefined}); if(!alive()) return;
+  const mean=document.getElementById('pkmean');
+  if(mean) mean.innerHTML=`<div class="card bmeaning pk-mean center"><div class="emoji-big">${it.emoji}</div><div class="en-big">${esc(it.w)}</div><div class="zh big">${esc(it.zh)} ${it.emoji}</div><p class="pk-py">👉 ${esc(it.py)}</p></div>`;
+  await bkSay(it.w+' 就是「'+it.zh+'」'); if(!alive()) return;
+  await bkSay(it.py); if(!alive()) return;
+  if((P.bkI||0)<i+1){ P.bkI=i+1; save(); }
+  playBtns(i, items);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function blocksDone(just){
+  BKT++; stopSpeak();
+  const items=BK();
+  if(just){ P.bkI=items.length; save(); }
+  const m=items.length+' 個字都拼完了，好棒喔！你已經會把字母的音連成一個字了';
+  app.innerHTML=`<main class="page run"><div class="runtop"><button class="x" id="quit" aria-label="離開">✕</button><div class="bar"><i style="width:100%"></i></div></div>
+    <div class="center intro"><div class="emoji-big bounce">🎉</div><h1>都拼完了！</h1>${tbub(m,'happy')}
+    <div class="card mini">${items.map(x=>x.emoji+' '+esc(x.w)).join('　')}</div>
+    <button class="btn primary huge" id="pkagain">🔁 再練一次</button>
+    <button class="btn soft" id="hm">🏠 回首頁</button>
+    </div></main>`;
+  const leave=()=>{ BKT++; stopSpeak(); go('home'); };
+  document.getElementById('quit').onclick=leave;
+  document.getElementById('hm').onclick=leave;
+  document.getElementById('pkagain').onclick=()=>{ unlock(); acx(); P.bkI=0; save(); showBrick(0,{auto:true}); };
+  speakT(m);
+  try{ sfx('win'); confetti(28); }catch(e){}
+}
+
 /* ---------- 🧠 怎麼看懂英文：10 個小課＋拆句子小工具 ---------- */
 const ROLE={S:'主語',V:'動詞',O:'受詞',C:'樣子',P:'哪裡',T:'什麼時候',Q:'問句字',X:'其他',N:'名詞',A:'形容詞'};
 const UHINT={V:'動作的字，會告訴你「在做什麼」',S:'主語是「誰」，通常在動作的前面',O:'受詞是動作做的「東西」',P:'要找「在哪裡」的那一塊',T:'要找「什麼時候」的那一塊',Q:'問句字像 Where、What，在最前面喔',C:'這塊在說「怎麼樣」',X:'再看看小字喔',N:'名詞是「東西」',A:'形容詞是「樣子」'};
@@ -1126,7 +1293,7 @@ function splitDetail(i){ const e=D.chunked[i], cs=e[3].map(fromRow), en=e[0];
 
 /* ---------- 啟動 ---------- */
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); window.__BIP=e; if(route().v==='settings') render(); });
-window.__APP = {LESSONS, ITEMS, STAGES, SPLIT:()=>D.chunked, scenes:()=>path().map(n=>({id:n.id, title:n.title, kind:n.U?'unit':n.L?n.L.kind:'blend', s:sceneOf(n).s}))};
+window.__APP = {LESSONS, ITEMS, STAGES, SPLIT:()=>D.chunked, blocks:()=>D.blocks, scenes:()=>path().map(n=>({id:n.id, title:n.title, kind:n.U?'unit':n.L?n.L.kind:'blend', s:sceneOf(n).s}))};
 render();
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.INLINE_BUILD){ window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   const had=!!navigator.serviceWorker.controller; let reloaded=false; navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(had && !reloaded){ reloaded=true; location.reload(); } }); }

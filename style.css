@@ -263,3 +263,34 @@ details.stop>summary::-webkit-details-marker{display:none}
 .chips{display:flex;gap:8px;margin:6px 0 10px}.chip{border:2px solid #fed7aa;background:#fff;border-radius:999px;padding:8px 16px;font-size:18px;font-weight:700;cursor:pointer}.chip.on{background:var(--c);color:#fff;border-color:var(--c)}
 .lt small{display:block;font-size:15px;opacity:.7;font-weight:600}
 .legend .blk{min-width:70px}
+
+/* 🧱 拼字積木 */
+.page.run:has(.pk-act){padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.blockbtn{font-size:22px;min-height:70px;margin-top:0;border:3px solid var(--c);color:#c45a3c;background:#fff}
+.ucta.blocks{background:linear-gradient(135deg,#ff7a59,#f5a623);box-shadow:0 4px 12px rgba(255,122,89,.35)}
+.pk-n{font-size:16px;font-weight:800;color:var(--mut);white-space:nowrap;min-width:52px;text-align:right}
+.pk-stage{position:relative;min-height:168px;margin:8px 0}
+.pk-tiles{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:16px 0 8px;min-height:140px;transition:gap .4s,opacity .4s,transform .4s}
+.pk-tiles.closer{gap:6px}
+.pk-tiles.tight{gap:0}
+.pk-tiles.merge{opacity:0;transform:scale(.55);min-height:0;height:0;margin:0;overflow:hidden;pointer-events:none}
+.pk-tile{flex:1;max-width:108px;min-height:128px;border-radius:22px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;box-shadow:0 4px 12px rgba(0,0,0,.12);transition:transform .25s,box-shadow .25s}
+.pk-tile.c0{background:#ff7a59}.pk-tile.c1{background:#2fb36d}.pk-tile.c2{background:#5b8def}.pk-tile.c3{background:#c46be0}
+.pk-tile.di{max-width:128px;background:#e89a12;box-shadow:0 4px 12px rgba(200,120,0,.25)}
+.pk-tile b{font-size:clamp(36px,13vw,60px);line-height:1;font-family:"Avenir Next",-apple-system,Arial,sans-serif;font-weight:800}
+.pk-tile.di b{font-size:clamp(30px,11vw,50px)}
+.pk-tile small{display:block;font-size:20px;font-weight:700;margin-top:8px;color:#fff;opacity:.95}
+.pk-tile.lit{transform:scale(1.12);box-shadow:0 0 0 5px #ffd84d,0 6px 16px rgba(0,0,0,.2)}
+.pk-word{font-size:64px;font-weight:800;text-align:center;letter-spacing:1px;font-family:"Avenir Next",-apple-system,Arial,sans-serif;opacity:0;transform:scale(.6);max-height:0;overflow:hidden;transition:opacity .4s,transform .4s,max-height .4s}
+.pk-word.on{opacity:1;transform:scale(1);max-height:90px;margin:10px 0}
+.pk-lab{text-align:center;font-size:20px;font-weight:700;color:#8a6d3b;min-height:28px}
+.pk-py{background:#fff4d6;border-radius:16px;padding:12px 14px;font-size:20px;font-weight:700;margin:12px 0 0;line-height:1.45}
+.pk-act{display:grid;grid-template-columns:1fr 1fr}
+.pk-act .wide,.pk-act .small{grid-column:1/-1}
+.pk-eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0 12px;font-size:22px;font-weight:800}
+.pk-eq i{font-style:normal;color:var(--mut)}
+.pk-eq em{font-style:normal;font-size:18px;color:var(--mut);margin-left:4px}
+.pk-mini{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:#ff7a59;color:#fff;font-weight:800;font-size:22px}
+.pk-mini.c1{background:#2fb36d}.pk-mini.c2{background:#5b8def}
+.pk-sayme{margin:0}
+.pk-intro .lead{font-size:22px;line-height:1.55}

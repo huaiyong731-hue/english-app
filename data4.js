@@ -133,3 +133,30 @@ D.combo = [
  {s:["st、sp、sn、sw 連著唸","先發「絲」的氣","馬上接下一個音"], y:["s 跟後面的子音手牽手","中間不要加「ㄜ」喔"]}
 ];
 })(window.APP_DATA);
+
+/* 🧱 拼字積木：一塊一塊看字母怎麼連成一個字、怎麼讀 */
+(function(D){
+D.blockHint = {m:"ㄇ/m",a:"ㄝ",p:"ㄆ/p",t:"ㄊ/t",c:"ㄎ/k",b:"ㄅ/b",d:"ㄉ/d",h:"ㄏ/h",o:"啊",g:"ㄍ/g",s:"ㄙ/s",u:"餓",n:"ㄋ/n",e:"ㄝ",i:"短一",f:"ㄈ/f",sh:"噓",ch:"吃",ee:"長一",oo:"嗚"};
+D.blocks = [
+ {w:"map",parts:["m","a","p"],zh:"地圖",emoji:"🗺️",py:"就像拼音 m＋a＝ma，英文 m＋a＋p＝map"},
+ {w:"mat",parts:["m","a","t"],zh:"墊子",emoji:"🟩",py:"就像拼音 m＋a＝ma，英文 m＋a＋t＝mat"},
+ {w:"cat",parts:["c","a","t"],zh:"貓",emoji:"🐱",py:"就像拼音 k＋a＝ka，英文 c＋a＋t＝cat（c 唸「ㄎ」）"},
+ {w:"bad",parts:["b","a","d"],zh:"壞的",emoji:"👎",py:"就像拼音 b＋a＝ba，英文 b＋a＋d＝bad"},
+ {w:"cab",parts:["c","a","b"],zh:"計程車",emoji:"🚕",py:"就像拼音 k＋a＝ka，英文 c＋a＋b＝cab（c 唸「ㄎ」）"},
+ {w:"hot",parts:["h","o","t"],zh:"熱",emoji:"🔥",py:"就像拼音 h＋a＝ha，英文 h＋o＋t＝hot（o 唸「啊」）"},
+ {w:"dog",parts:["d","o","g"],zh:"狗",emoji:"🐶",py:"就像拼音 d＋a＝da，英文 d＋o＋g＝dog（o 唸「啊」）"},
+ {w:"sun",parts:["s","u","n"],zh:"太陽",emoji:"☀️",py:"就像拼音 s＋e＝se，英文 s＋u＋n＝sun（u 唸「餓」）"},
+ {w:"cup",parts:["c","u","p"],zh:"杯子",emoji:"🥤",py:"就像拼音 k＋e＝ke，英文 c＋u＋p＝cup（u 唸「餓」）"},
+ {w:"bed",parts:["b","e","d"],zh:"床",emoji:"🛏️",py:"就像拼音 b＋ê＝be，英文 b＋e＋d＝bed"},
+ {w:"pig",parts:["p","i","g"],zh:"豬",emoji:"🐷",py:"就像拼音 p＋i＝pi，英文 p＋i＋g＝pig"},
+ {w:"hat",parts:["h","a","t"],zh:"帽子",emoji:"🎩",py:"就像拼音 h＋a＝ha，英文 h＋a＋t＝hat"},
+ {w:"sit",parts:["s","i","t"],zh:"坐",emoji:"🪑",py:"就像拼音 s＋i＝si，英文 s＋i＋t＝sit"},
+ {w:"fish",parts:["f","i","sh"],zh:"魚",emoji:"🐟",py:"就像拼音 f＋i＝fi，英文 f＋i＋sh＝fish（sh 一塊，唸「噓」）"},
+ {w:"shop",parts:["sh","o","p"],zh:"商店",emoji:"🏪",py:"sh 是一塊，唸「噓」，sh＋o＋p＝shop"},
+ {w:"chip",parts:["ch","i","p"],zh:"薯片",emoji:"🍟",py:"ch 是一塊，唸「吃」，ch＋i＋p＝chip"},
+ {w:"see",parts:["s","ee"],zh:"看",emoji:"👀",py:"s＋ee＝see，ee 是一塊，唸長長的「一」"},
+ {w:"food",parts:["f","oo","d"],zh:"食物",emoji:"🍚",py:"就像拼音 f＋u＝fu，英文 f＋oo＋d＝food（oo 一塊，唸「嗚」）"},
+ {w:"ship",parts:["sh","i","p"],zh:"船",emoji:"🚢",py:"sh 是一塊，唸「噓」，sh＋i＋p＝ship"},
+ {w:"moon",parts:["m","oo","n"],zh:"月亮",emoji:"🌙",py:"就像拼音 m＋u＝mu，英文 m＋oo＋n＝moon（oo 一塊，唸「嗚」）"}
+];
+})(window.APP_DATA);
